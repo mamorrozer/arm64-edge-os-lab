@@ -1,15 +1,15 @@
 {
   "schema": "arm64_lab.m1_boot/1",
   "verdict": "pass",
-  "elapsed_seconds": 3.657,
+  "elapsed_seconds": 3.949,
   "error": null,
   "http_health": {
     "healthy": true,
     "slot": "A",
     "version": "v1.0.0",
-    "pid": 121,
+    "pid": 123,
     "boot_count": 1,
-    "uptime_ms": 173,
+    "uptime_ms": 201,
     "requests_served": 2
   },
   "passed": 12,
@@ -63,7 +63,7 @@
     {
       "name": "hostfwd_http_health_ok",
       "pass": true,
-      "detail": "{'healthy': True, 'slot': 'A', 'version': 'v1.0.0', 'pid': 121, 'boot_count': 1, 'uptime_ms': 173, 'requests_served': 2}"
+      "detail": "{'healthy': True, 'slot': 'A', 'version': 'v1.0.0', 'pid': 123, 'boot_count': 1, 'uptime_ms': 201, 'requests_served': 2}"
     },
     {
       "name": "busybox_respawn_on_sigterm",

@@ -48,6 +48,20 @@ static void trim_crlf(char *s) {
     }
 }
 
+static int parse_u32_strict(const char *s, uint32_t *out) {
+    if (!s || *s < '0' || *s > '9' || !out) {
+        return -1;
+    }
+    char *end = NULL;
+    errno = 0;
+    unsigned long v = strtoul(s, &end, 10);
+    if (errno != 0 || !end || *end != '\0' || v > 0xFFFFFFFFUL) {
+        return -1;
+    }
+    *out = (uint32_t)v;
+    return 0;
+}
+
 static void boot_env_load(const char *path, boot_env_t *e) {
     boot_env_default(e);
     FILE *fp = fopen(path, "r");
@@ -70,15 +84,18 @@ static void boot_env_load(const char *path, boot_env_t *e) {
         } else if (strcmp(k, "fallback_slot") == 0) {
             snprintf(e->fallback_slot, sizeof(e->fallback_slot), "%s", v);
         } else if (strcmp(k, "attempts_left") == 0) {
-            e->attempts_left = (uint32_t)strtoul(v, NULL, 10);
+            if (parse_u32_strict(v, &e->attempts_left) != 0) {
+                fprintf(stderr, "[BOOTSELECT] invalid attempts_left=%s, forcing 0\n", v);
+                e->attempts_left = 0u;
+            }
         } else if (strcmp(k, "committed_version") == 0) {
             snprintf(e->committed_version, sizeof(e->committed_version), "%s", v);
         } else if (strcmp(k, "pending_version") == 0) {
             snprintf(e->pending_version, sizeof(e->pending_version), "%s", v);
         } else if (strcmp(k, "boot_count") == 0) {
-            e->boot_count = (uint32_t)strtoul(v, NULL, 10);
+            (void)parse_u32_strict(v, &e->boot_count);
         } else if (strcmp(k, "rollback_count") == 0) {
-            e->rollback_count = (uint32_t)strtoul(v, NULL, 10);
+            (void)parse_u32_strict(v, &e->rollback_count);
         } else if (strcmp(k, "last_event") == 0) {
             snprintf(e->last_event, sizeof(e->last_event), "%s", v);
         }
@@ -103,7 +120,11 @@ static int write_file_atomic(const char *path, const char *buf, size_t len) {
         }
         off += (size_t)w;
     }
-    (void)fsync(fd);
+    if (fsync(fd) != 0) {
+        close(fd);
+        (void)unlink(tmp);
+        return -1;
+    }
     close(fd);
     if (rename(tmp, path) != 0) {
         (void)unlink(tmp);
@@ -228,6 +249,8 @@ int main(void) {
             snprintf(boot_target, sizeof(boot_target), "%s", env.fallback_slot);
             snprintf(env.active_slot, sizeof(env.active_slot), "%s", env.fallback_slot);
             snprintf(env.pending_slot, sizeof(env.pending_slot), "%s", "none");
+            snprintf(env.pending_version, sizeof(env.pending_version), "%s", "none");
+            env.attempts_left = 0u;
             env.rollback_count += 1u;
             snprintf(env.last_event, sizeof(env.last_event), "%s", "auto_rollback_mount_failed");
             (void)boot_env_save(&env);

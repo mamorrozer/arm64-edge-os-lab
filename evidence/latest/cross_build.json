@@ -5,29 +5,29 @@
   "bootselect_static": true,
   "artifacts": {
     "ega-gateway": {
-      "path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/bin/ega-gateway",
-      "debug_path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/debug/ega-gateway.debug",
+      "path": "/tmp/arm64-edge-os-lab-runall.DjgWqP/cross/bin/ega-gateway",
+      "debug_path": "/tmp/arm64-edge-os-lab-runall.DjgWqP/cross/debug/ega-gateway.debug",
       "size_bytes": 47064,
-      "sha256": "d033db411780e11b6b3c1a0c49c679402f310f4777dde7a4e203233f5707876a",
+      "sha256": "48a99b689f79a83f9e9af623d11c91fa85c40323d69649f5f7b50f20df4b063e",
       "elf_aarch64": true
     },
     "ota-ctl": {
-      "path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/bin/ota-ctl",
-      "debug_path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/debug/ota-ctl.debug",
+      "path": "/tmp/arm64-edge-os-lab-runall.DjgWqP/cross/bin/ota-ctl",
+      "debug_path": "/tmp/arm64-edge-os-lab-runall.DjgWqP/cross/debug/ota-ctl.debug",
       "size_bytes": 22416,
-      "sha256": "1bf2f096c49bed71b090a68e5e607b552a1b0abe128177c9eb4371c16047a15f",
+      "sha256": "cc58150e5336caa6717a1e15be9da7b01d67f0bd199ab37199d8bfc29809747b",
       "elf_aarch64": true
     },
     "bootselect": {
-      "path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/bin/bootselect",
-      "debug_path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/debug/bootselect.debug",
+      "path": "/tmp/arm64-edge-os-lab-runall.DjgWqP/cross/bin/bootselect",
+      "debug_path": "/tmp/arm64-edge-os-lab-runall.DjgWqP/cross/debug/bootselect.debug",
       "size_bytes": 544480,
-      "sha256": "9a47a94f94570f43edfc64836a9849aa82d1b8dcaa7d5a6f7e7606aa46d0e892",
+      "sha256": "c23e04a06f942960737efcd29ae7432db1bc6a676c241b6ebc433a32325b3b69",
       "elf_aarch64": true
     },
     "mini-strace": {
-      "path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/bin/mini-strace",
-      "debug_path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/debug/mini-strace.debug",
+      "path": "/tmp/arm64-edge-os-lab-runall.DjgWqP/cross/bin/mini-strace",
+      "debug_path": "/tmp/arm64-edge-os-lab-runall.DjgWqP/cross/debug/mini-strace.debug",
       "size_bytes": 14296,
       "sha256": "1da83bd7642e72b45cd02b238c8f1df47c2f0b6764cd6f022579d03542ced9bb",
       "elf_aarch64": true

@@ -95,15 +95,24 @@ static int boot_env_load(const char *path, boot_env_t *e) {
         } else if (strcmp(k, "fallback_slot") == 0) {
             snprintf(e->fallback_slot, sizeof(e->fallback_slot), "%s", v);
         } else if (strcmp(k, "attempts_left") == 0) {
-            (void)parse_u32(v, &e->attempts_left);
+            if (parse_u32(v, &e->attempts_left) != 0) {
+                fclose(fp);
+                return -1;
+            }
         } else if (strcmp(k, "committed_version") == 0) {
             snprintf(e->committed_version, sizeof(e->committed_version), "%s", v);
         } else if (strcmp(k, "pending_version") == 0) {
             snprintf(e->pending_version, sizeof(e->pending_version), "%s", v);
         } else if (strcmp(k, "boot_count") == 0) {
-            (void)parse_u32(v, &e->boot_count);
+            if (parse_u32(v, &e->boot_count) != 0) {
+                fclose(fp);
+                return -1;
+            }
         } else if (strcmp(k, "rollback_count") == 0) {
-            (void)parse_u32(v, &e->rollback_count);
+            if (parse_u32(v, &e->rollback_count) != 0) {
+                fclose(fp);
+                return -1;
+            }
         } else if (strcmp(k, "last_event") == 0) {
             snprintf(e->last_event, sizeof(e->last_event), "%s", v);
         }
@@ -284,29 +293,60 @@ static int load_key_bytes(const char *path, uint8_t *buf, size_t cap, size_t *ou
     return 0;
 }
 
-static int check_ext4_magic(const char *path) {
-    int fd = open(path, O_RDONLY | O_CLOEXEC);
-    if (fd < 0) {
+static int sha256_and_check_ext4_fd(int sfd, uint8_t hash[EGA_SHA256_DIGEST_SIZE],
+                                    uint64_t *size_out, int *ext4_ok) {
+    struct stat st;
+    if (fstat(sfd, &st) != 0 || !S_ISREG(st.st_mode)) {
         return -1;
     }
-    uint8_t magic[2];
-    if (lseek(fd, 1080, SEEK_SET) != 1080 || read(fd, magic, 2u) != 2) {
-        close(fd);
+    if (lseek(sfd, 0, SEEK_SET) != 0) {
         return -1;
     }
-    close(fd);
-    uint16_t val = (uint16_t)((uint32_t)magic[0] | ((uint32_t)magic[1] << 8u));
-    return (val == 0xEF53u) ? 0 : -1;
+    ega_sha256_ctx_t ctx;
+    ega_sha256_init(&ctx);
+    uint8_t buf[65536];
+    uint64_t total = 0u;
+    uint8_t magic[2] = {0u, 0u};
+    int got_magic0 = 0;
+    int got_magic1 = 0;
+
+    for (;;) {
+        ssize_t rn = read(sfd, buf, sizeof(buf));
+        if (rn < 0) {
+            if (errno == EINTR) continue;
+            return -1;
+        }
+        if (rn == 0) {
+            break;
+        }
+        if (total <= 1080u && total + (uint64_t)rn > 1080u) {
+            magic[0] = buf[1080u - total];
+            got_magic0 = 1;
+        }
+        if (total <= 1081u && total + (uint64_t)rn > 1081u) {
+            magic[1] = buf[1081u - total];
+            got_magic1 = 1;
+        }
+        ega_sha256_update(&ctx, buf, (size_t)rn);
+        total += (uint64_t)rn;
+    }
+    ega_sha256_final(&ctx, hash);
+    *size_out = total;
+    if (got_magic0 && got_magic1) {
+        uint16_t val = (uint16_t)((uint32_t)magic[0] | ((uint32_t)magic[1] << 8u));
+        *ext4_ok = (val == 0xEF53u) ? 1 : 0;
+    } else {
+        *ext4_ok = 0;
+    }
+    return 0;
 }
 
-static int stream_image_to_target(const char *src_path, const char *dst_path) {
-    int sfd = open(src_path, O_RDONLY | O_CLOEXEC);
-    if (sfd < 0) {
+static int stream_fd_to_target(int sfd, const char *dst_path) {
+    if (lseek(sfd, 0, SEEK_SET) != 0) {
         return -1;
     }
-    int dfd = open(dst_path, O_WRONLY | O_CREAT | O_CLOEXEC, 0644);
+    int dfd = open(dst_path, O_WRONLY | O_CLOEXEC);
     if (dfd < 0) {
-        close(sfd);
         return -1;
     }
     uint8_t buf[65536];
@@ -314,7 +354,6 @@ static int stream_image_to_target(const char *src_path, const char *dst_path) {
         ssize_t rn = read(sfd, buf, sizeof(buf));
         if (rn < 0) {
             if (errno == EINTR) continue;
-            close(sfd);
             close(dfd);
             return -1;
         }
@@ -326,7 +365,6 @@ static int stream_image_to_target(const char *src_path, const char *dst_path) {
             ssize_t wn = write(dfd, buf + off, (size_t)rn - off);
             if (wn < 0) {
                 if (errno == EINTR) continue;
-                close(sfd);
                 close(dfd);
                 return -1;
             }
@@ -334,11 +372,9 @@ static int stream_image_to_target(const char *src_path, const char *dst_path) {
         }
     }
     if (fsync(dfd) != 0) {
-        close(sfd);
         close(dfd);
         return -1;
     }
-    close(sfd);
     close(dfd);
     return 0;
 }
@@ -346,57 +382,15 @@ static int stream_image_to_target(const char *src_path, const char *dst_path) {
 static int cmd_stage(const char *bootstate_dir, const char *image_path,
                      const char *manifest_path, const char *key_path,
                      const char *dev_a, const char *dev_b) {
+    if (strcmp(dev_a, dev_b) == 0) {
+        printf("{\"accepted\":false,\"reason\":\"invalid_target_devices\"}\n");
+        return 10;
+    }
+
     ota_manifest_t man;
     if (load_manifest(manifest_path, &man) != 0) {
         printf("{\"accepted\":false,\"reason\":\"invalid_manifest\"}\n");
         return 10;
-    }
-
-    uint8_t digest[EGA_SHA256_DIGEST_SIZE];
-    uint64_t actual_size = 0u;
-    if (ega_sha256_file(image_path, digest, &actual_size) != 0) {
-        printf("{\"accepted\":false,\"reason\":\"image_read_error\"}\n");
-        return 11;
-    }
-    char actual_sha[EGA_SHA256_HEX_SIZE];
-    ega_hex_encode(digest, sizeof(digest), actual_sha, sizeof(actual_sha));
-
-    if (actual_size != man.size) {
-        printf("{\"accepted\":false,\"reason\":\"size_mismatch\","
-               "\"expected\":%llu,\"actual\":%llu}\n",
-               (unsigned long long)man.size, (unsigned long long)actual_size);
-        return 12;
-    }
-    if (!ega_consttime_eq_hex(actual_sha, man.sha256)) {
-        printf("{\"accepted\":false,\"reason\":\"sha256_mismatch\"}\n");
-        return 13;
-    }
-
-    uint8_t key[256];
-    size_t key_len = 0u;
-    if (load_key_bytes(key_path, key, sizeof(key), &key_len) != 0) {
-        printf("{\"accepted\":false,\"reason\":\"key_read_error\"}\n");
-        return 14;
-    }
-    char canonical[256];
-    int clen = snprintf(canonical, sizeof(canonical),
-                        "version=%s\nsize=%llu\nsha256=%s\n",
-                        man.version, (unsigned long long)man.size, actual_sha);
-    if (clen <= 0 || (size_t)clen >= sizeof(canonical)) {
-        return 14;
-    }
-    uint8_t mac[EGA_SHA256_DIGEST_SIZE];
-    char actual_hmac[EGA_SHA256_HEX_SIZE];
-    ega_hmac_sha256(key, key_len, (const uint8_t *)canonical, (size_t)clen, mac);
-    ega_hex_encode(mac, sizeof(mac), actual_hmac, sizeof(actual_hmac));
-    if (!ega_consttime_eq_hex(actual_hmac, man.hmac_sha256)) {
-        printf("{\"accepted\":false,\"reason\":\"signature_invalid\"}\n");
-        return 15;
-    }
-
-    if (check_ext4_magic(image_path) != 0) {
-        printf("{\"accepted\":false,\"reason\":\"invalid_ext4_magic\"}\n");
-        return 16;
     }
 
     char env_path[512];
@@ -406,15 +400,83 @@ static int cmd_stage(const char *bootstate_dir, const char *image_path,
         printf("{\"accepted\":false,\"reason\":\"boot_env_read_error\"}\n");
         return 17;
     }
+    if (strcmp(e.pending_slot, "none") != 0) {
+        printf("{\"accepted\":false,\"reason\":\"pending_slot_uncommitted\",\"pending_slot\":\"%s\"}\n",
+               e.pending_slot);
+        return 17;
+    }
+
+    int sfd = open(image_path, O_RDONLY | O_CLOEXEC);
+    if (sfd < 0) {
+        printf("{\"accepted\":false,\"reason\":\"image_read_error\"}\n");
+        return 11;
+    }
+
+    uint8_t digest[EGA_SHA256_DIGEST_SIZE];
+    uint64_t actual_size = 0u;
+    int ext4_ok = 0;
+    if (sha256_and_check_ext4_fd(sfd, digest, &actual_size, &ext4_ok) != 0) {
+        close(sfd);
+        printf("{\"accepted\":false,\"reason\":\"image_read_error\"}\n");
+        return 11;
+    }
+    char actual_sha[EGA_SHA256_HEX_SIZE];
+    ega_hex_encode(digest, sizeof(digest), actual_sha, sizeof(actual_sha));
+
+    if (actual_size != man.size) {
+        close(sfd);
+        printf("{\"accepted\":false,\"reason\":\"size_mismatch\","
+               "\"expected\":%llu,\"actual\":%llu}\n",
+               (unsigned long long)man.size, (unsigned long long)actual_size);
+        return 12;
+    }
+    if (!ega_consttime_eq_hex(actual_sha, man.sha256)) {
+        close(sfd);
+        printf("{\"accepted\":false,\"reason\":\"sha256_mismatch\"}\n");
+        return 13;
+    }
+
+    uint8_t key[256];
+    size_t key_len = 0u;
+    if (load_key_bytes(key_path, key, sizeof(key), &key_len) != 0) {
+        close(sfd);
+        printf("{\"accepted\":false,\"reason\":\"key_read_error\"}\n");
+        return 14;
+    }
+    char canonical[256];
+    int clen = snprintf(canonical, sizeof(canonical),
+                        "version=%s\nsize=%llu\nsha256=%s\n",
+                        man.version, (unsigned long long)man.size, actual_sha);
+    if (clen <= 0 || (size_t)clen >= sizeof(canonical)) {
+        close(sfd);
+        return 14;
+    }
+    uint8_t mac[EGA_SHA256_DIGEST_SIZE];
+    char actual_hmac[EGA_SHA256_HEX_SIZE];
+    ega_hmac_sha256(key, key_len, (const uint8_t *)canonical, (size_t)clen, mac);
+    ega_hex_encode(mac, sizeof(mac), actual_hmac, sizeof(actual_hmac));
+    if (!ega_consttime_eq_hex(actual_hmac, man.hmac_sha256)) {
+        close(sfd);
+        printf("{\"accepted\":false,\"reason\":\"signature_invalid\"}\n");
+        return 15;
+    }
+
+    if (!ext4_ok) {
+        close(sfd);
+        printf("{\"accepted\":false,\"reason\":\"invalid_ext4_magic\"}\n");
+        return 16;
+    }
 
     const char *target_slot = (strcmp(e.active_slot, "A") == 0) ? "B" : "A";
     const char *target_dev = (strcmp(target_slot, "A") == 0) ? dev_a : dev_b;
 
-    if (stream_image_to_target(image_path, target_dev) != 0) {
+    if (stream_fd_to_target(sfd, target_dev) != 0) {
+        close(sfd);
         printf("{\"accepted\":false,\"reason\":\"flash_write_error\",\"target\":\"%s\"}\n",
                target_dev);
         return 18;
     }
+    close(sfd);
 
     snprintf(e.fallback_slot, sizeof(e.fallback_slot), "%s", e.active_slot);
     snprintf(e.pending_slot, sizeof(e.pending_slot), "%s", target_slot);

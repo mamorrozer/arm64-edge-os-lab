@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <unistd.h>
 
 static volatile sig_atomic_t g_stop_requested = 0;
@@ -815,6 +816,11 @@ static int cmd_serve(int argc, char *const *argv) {
             if (cfd < 0) {
                 continue;
             }
+            struct timeval tv;
+            tv.tv_sec = 2;
+            tv.tv_usec = 0;
+            (void)setsockopt(cfd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+            (void)setsockopt(cfd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
             char req[1024];
             ssize_t rn = recv(cfd, req, sizeof(req) - 1u, 0);
             if (rn > 0) {
@@ -843,7 +849,7 @@ static int cmd_serve(int argc, char *const *argv) {
                         "Content-Length: %d\r\n"
                         "Connection: close\r\n\r\n%s",
                         blen, body);
-                    if (rlen > 0) {
+                    if (rlen > 0 && (size_t)rlen < sizeof(resp)) {
                         (void)send_all_fd(cfd, resp, (size_t)rlen);
                     }
                 } else {
@@ -861,7 +867,7 @@ static int cmd_serve(int argc, char *const *argv) {
                         "Content-Length: %d\r\n"
                         "Connection: close\r\n\r\n%s",
                         blen, body);
-                    if (rlen > 0) {
+                    if (rlen > 0 && (size_t)rlen < sizeof(resp)) {
                         (void)send_all_fd(cfd, resp, (size_t)rlen);
                     }
                 }
@@ -870,9 +876,13 @@ static int cmd_serve(int argc, char *const *argv) {
         }
     }
 
+    (void)ega_state_load(state_file, &st);
+    st.magic = EGA_STATE_MAGIC;
+    st.version = EGA_STATE_VERSION;
     st.last_update_ms = (uint64_t)ega_clock_mono_ms();
     st.polls_total += reqs;
     st.polls_ok += reqs;
+    snprintf(st.active_slot, sizeof(st.active_slot), "%s", slot_name);
     snprintf(st.last_stop, sizeof(st.last_stop), "%s",
              g_stop_requested ? "signal" : "normal");
     (void)ega_state_save_atomic(state_file, &st);

@@ -1,7 +1,7 @@
 {
   "schema": "arm64_lab.ab_ota_qemu/1",
   "verdict": "pass",
-  "elapsed_seconds": 66.748,
+  "elapsed_seconds": 78.117,
   "passed": 5,
   "total": 5,
   "scenarios": [
@@ -25,9 +25,9 @@
         "healthy": true,
         "slot": "B",
         "version": "v2.0.0",
-        "pid": 121,
+        "pid": 122,
         "boot_count": 2,
-        "uptime_ms": 741,
+        "uptime_ms": 750,
         "requests_served": 2
       }
     },
@@ -70,10 +70,10 @@
         "healthy": true,
         "slot": "A",
         "version": "v1.0.0",
-        "pid": 123,
+        "pid": 120,
         "boot_count": 2,
-        "uptime_ms": 83,
-        "requests_served": 1
+        "uptime_ms": 148,
+        "requests_served": 2
       }
     },
     {
@@ -96,10 +96,10 @@
         "healthy": true,
         "slot": "A",
         "version": "v1.0.0",
-        "pid": 121,
+        "pid": 120,
         "boot_count": 2,
-        "uptime_ms": 79,
-        "requests_served": 1
+        "uptime_ms": 128,
+        "requests_served": 2
       }
     },
     {

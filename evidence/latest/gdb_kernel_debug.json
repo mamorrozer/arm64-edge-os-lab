@@ -2,7 +2,7 @@
   "schema": "arm64_lab.gdb_kernel_debug/1",
   "verdict": "pass",
   "backend": "python_gdb_rsp",
-  "elapsed_seconds": 4.277,
+  "elapsed_seconds": 6.034,
   "passed": 2,
   "total": 2,
   "experiments": [
@@ -15,8 +15,8 @@
       "hit_symbol": "ksys_sync+0x0",
       "registers": {
         "pc": "0xffff800080216bfc",
-        "sp": "0xffff800080e9be00",
-        "x29": "0xffff800080e9be00",
+        "sp": "0xffff800080efbe00",
+        "x29": "0xffff800080efbe00",
         "x30": "0xffff800080216cc4",
         "cpsr": "0x80000005"
       },

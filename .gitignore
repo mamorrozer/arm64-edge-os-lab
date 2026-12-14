@@ -11,3 +11,5 @@ __pycache__/
 .DS_Store
 out/
 tmp/
+.agenthub_personal/
+outputs/
