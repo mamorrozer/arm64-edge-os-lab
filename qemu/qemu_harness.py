@@ -153,14 +153,25 @@ class QemuGuestSession:
         self,
         password: str = "Arm64Edge!2026",
         timeout: float = 90.0,
+        after_console_ready: bool = False,
     ) -> bytes:
-        tok, pre = self.wait_for_any(
-            [b"Please press Enter to activate this console.", b"login:"],
-            timeout=timeout,
-        )
-        if tok.startswith(b"Please press Enter"):
+        if after_console_ready:
             self.send(b"\n")
-            pre += self.wait_for(b"login:", timeout=30.0)
+            tok, pre = self.wait_for_any(
+                [b"Please press Enter to activate this console.", b"login:"],
+                timeout=timeout,
+            )
+            if tok.startswith(b"Please press Enter"):
+                self.send(b"\n")
+                pre += self.wait_for(b"login:", timeout=30.0)
+        else:
+            tok, pre = self.wait_for_any(
+                [b"Please press Enter to activate this console.", b"login:"],
+                timeout=timeout,
+            )
+            if tok.startswith(b"Please press Enter"):
+                self.send(b"\n")
+                pre += self.wait_for(b"login:", timeout=30.0)
         self.send(b"root\n")
         tok2, mid = self.wait_for_any([b"Password:", b"# "], timeout=20.0)
         if tok2 == b"Password:":

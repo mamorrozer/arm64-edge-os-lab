@@ -4,6 +4,7 @@
 case "$1" in
   start)
     mkdir -p /bootstate /data /var/run /run/network
+    rm -f /var/run/ifstate 2>/dev/null || true
     if [ -d /mnt/bootctrl/bootstate ] && ! grep -q " /bootstate " /proc/mounts; then
         mount --bind /mnt/bootctrl/bootstate /bootstate 2>/dev/null || true
     fi

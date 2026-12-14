@@ -67,7 +67,7 @@ chmod 0600 "$BASE_STAGE/etc/shadow"
 
 # Build 28 MiB baseline ext4 and set setuid 04755 on /bin/busybox
 rm -f "$BASE_IMG"
-truncate -s 28M "$BASE_IMG"
+truncate -s 20M "$BASE_IMG"
 /usr/sbin/mke2fs -q -t ext4 -L ROOTFS_BASE -d "$BASE_STAGE" -F "$BASE_IMG"
 /usr/sbin/debugfs -w -R "sif /bin/busybox mode 0104755" "$BASE_IMG" >/dev/null 2>&1
 /usr/sbin/e2fsck -fn "$BASE_IMG" >/dev/null 2>&1
@@ -146,7 +146,7 @@ find "$HARD_STAGE/etc" "$HARD_STAGE/bin" "$HARD_STAGE/sbin" "$HARD_STAGE/usr/bin
 
 # 5) Build 28 MiB hardened ext4 image, fsck, and audit (must pass 7/7)
 rm -f "$HARD_IMG"
-truncate -s 28M "$HARD_IMG"
+truncate -s 20M "$HARD_IMG"
 /usr/sbin/mke2fs -q -t ext4 -L "ROOTFS_${SLOT_NAME}" -d "$HARD_STAGE" -F "$HARD_IMG"
 /usr/sbin/e2fsck -fn "$HARD_IMG" >/dev/null 2>&1
 python3 "$REPO_ROOT/rootfs/audit_ext4.py" --image "$HARD_IMG" --out "$OUT_DIR/audit_hardened.json"
