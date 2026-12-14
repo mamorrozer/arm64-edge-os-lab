@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-eval "$("$SCRIPT_DIR/detect_env.sh")"
+eval "$(bash "$SCRIPT_DIR/detect_env.sh")"
 
 OUT_DIR="${1:-/tmp/arm64-edge-os-lab-cross}"
 OUT_JSON="${2:-$OUT_DIR/cross_build.json}"

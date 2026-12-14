@@ -5,7 +5,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-eval "$("$REPO_ROOT/scripts/detect_env.sh")"
+eval "$(bash "$REPO_ROOT/scripts/detect_env.sh")"
 
 CROSS_DIR=""
 OUT_DIR=""
