@@ -1,0 +1,63 @@
+#!/bin/sh
+# S90ota-health — Post-boot health check & OTA commit / true-reboot rollback trigger.
+
+run_health_gate() {
+    SLOT="unknown"
+    VERSION="unknown"
+    if [ -f /etc/os-slot-release ]; then
+        SLOT=$(grep '^SLOT_NAME=' /etc/os-slot-release | head -n 1 | cut -d= -f2-)
+        VERSION=$(grep '^SLOT_VERSION=' /etc/os-slot-release | head -n 1 | cut -d= -f2-)
+    fi
+
+    # Wait up to 15s for ega-gateway serve (or fail fast if /etc/ega_fail_boot exists)
+    OK=0
+    i=0
+    while [ "$i" -lt 30 ]; do
+        if [ -f /etc/ega_fail_boot ]; then
+            OK=0
+            break
+        fi
+        if /usr/bin/ega-gateway health-check \
+            --state-file /data/gateway/health.state \
+            --fail-marker /etc/ega_fail_boot >/dev/null 2>&1; then
+            if wget -q -O - http://127.0.0.1:18080/health >/dev/null 2>&1; then
+                OK=1
+                break
+            fi
+        fi
+        sleep 0.5
+        i=$((i + 1))
+    done
+
+    PENDING=""
+    if [ -f /bootstate/boot_env.kv ]; then
+        PENDING=$(grep '^pending_slot=' /bootstate/boot_env.kv | head -n 1 | cut -d= -f2-)
+    fi
+
+    if [ "$PENDING" = "$SLOT" ]; then
+        if [ "$OK" -eq 1 ]; then
+            /usr/bin/ota-ctl commit --bootstate /bootstate >/dev/console 2>&1 || true
+            echo "[OTA] COMMITTED slot=$SLOT version=$VERSION" >/dev/console 2>&1 || true
+        else
+            echo "[OTA] HEALTH_CHECK_FAILED slot=$SLOT triggering_real_reboot" >/dev/console 2>&1 || true
+            sync
+            /sbin/reboot -f
+        fi
+    fi
+
+    if [ "$OK" -eq 1 ]; then
+        echo "[STAGE2] READY slot=$SLOT version=$VERSION" >/dev/console 2>&1 || true
+    fi
+}
+
+case "$1" in
+  start)
+    run_health_gate &
+    ;;
+  stop)
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+exit 0

@@ -1,0 +1,23 @@
+#!/bin/sh
+# S05mounts — Bind-mount /bootstate from Stage-1 BOOTCTRL and mount /data (/dev/vda4).
+
+case "$1" in
+  start)
+    mkdir -p /bootstate /data /var/run /run/network
+    if [ -d /mnt/bootctrl/bootstate ] && ! grep -q " /bootstate " /proc/mounts; then
+        mount --bind /mnt/bootctrl/bootstate /bootstate 2>/dev/null || true
+    fi
+    if [ -b /dev/vda4 ] && ! grep -q " /data " /proc/mounts; then
+        mount -t ext4 -o rw,sync /dev/vda4 /data 2>/dev/null || mount -t ext4 -o rw /dev/vda4 /data 2>/dev/null || true
+    fi
+    mkdir -p /data/gateway /data/ota /data/cores /data/observability /data/log
+    rm -f /data/ota/*.staging.tmp /data/ota/*.tmp.* 2>/dev/null || true
+    ;;
+  stop)
+    sync
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+exit 0

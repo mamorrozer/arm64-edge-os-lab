@@ -1,0 +1,13 @@
+build/
+build-*/
+*.img
+*.ext4
+*.ext2
+*.debug
+*.bin
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+out/
+tmp/

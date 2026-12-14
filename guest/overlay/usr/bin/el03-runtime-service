@@ -1,0 +1,40 @@
+#!/bin/sh
+# Hardened service wrapper for ega-gateway with bounded size-checked log rotation.
+APP=${EL03_APP:-/usr/bin/ega-gateway}
+PIDFILE=${EL03_PIDFILE:-/run/ega-gateway.pid}
+LOG=${EL03_LOG:-/data/log/ega-gateway.log}
+EL03_LOG_MAX_BYTES=${EL03_LOG_MAX_BYTES:-1048576}
+LISTEN=${EL03_LISTEN:-0.0.0.0:18080}
+STATE_FILE=${EL03_STATE_FILE:-/data/gateway/state.bin}
+LOCK_FILE=${EL03_LOCK_FILE:-/run/ega-gateway.lock}
+
+rotate_log() {
+    if [ -f "$LOG" ]; then
+        sz=$(wc -c < "$LOG" 2>/dev/null || echo 0)
+        if [ "$sz" -ge "$EL03_LOG_MAX_BYTES" ]; then
+            mv -f "$LOG" "$LOG.1"
+        fi
+    fi
+}
+
+foreground() {
+    mkdir -p "$(dirname "$PIDFILE")" "$(dirname "$LOG")" "$(dirname "$STATE_FILE")"
+    rotate_log
+    if [ "$APP" = "/usr/bin/ega-gateway" ]; then
+        exec "$APP" serve \
+            --listen "$LISTEN" \
+            --state-file "$STATE_FILE" \
+            --lock-file "$LOCK_FILE" \
+            --log-file "$LOG" \
+            --slot-file /etc/os-slot-release \
+            --fail-marker /etc/ega_fail_boot \
+            --log-max-bytes "$EL03_LOG_MAX_BYTES" >> "$LOG" 2>&1
+    else
+        "$APP" >> "$LOG" 2>&1
+    fi
+}
+
+case "$1" in
+    foreground) foreground ;;
+    *) echo "Usage: $0 foreground"; exit 64 ;;
+esac
