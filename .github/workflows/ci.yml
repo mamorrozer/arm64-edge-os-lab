@@ -1,0 +1,31 @@
+name: ARM64 Edge OS Lab CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-and-cross-ci:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install host, ARM64 cross-compiler & e2fsprogs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake gcc-aarch64-linux-gnu python3 python3-pytest e2fsprogs
+
+      - name: Run Host + ARM64 Cross + Ext4 Audit CI Pipeline
+        run: bash scripts/run_all.sh --host-only
+
+      - name: Verify committed evidence SHA-256
+        run: |
+          if [ -f evidence/latest/SHA256SUMS ]; then
+            cd evidence/latest && sha256sum -c SHA256SUMS
+          fi

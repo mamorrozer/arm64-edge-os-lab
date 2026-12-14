@@ -295,7 +295,7 @@ static int check_ext4_magic(const char *path) {
         return -1;
     }
     close(fd);
-    uint16_t val = (uint16_t)magic[0] | ((uint16_t)magic[1] << 8);
+    uint16_t val = (uint16_t)((uint32_t)magic[0] | ((uint32_t)magic[1] << 8u));
     return (val == 0xEF53u) ? 0 : -1;
 }
 

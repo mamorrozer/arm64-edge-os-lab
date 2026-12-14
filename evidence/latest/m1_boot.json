@@ -1,0 +1,79 @@
+{
+  "schema": "arm64_lab.m1_boot/1",
+  "verdict": "pass",
+  "elapsed_seconds": 3.657,
+  "error": null,
+  "http_health": {
+    "healthy": true,
+    "slot": "A",
+    "version": "v1.0.0",
+    "pid": 121,
+    "boot_count": 1,
+    "uptime_ms": 173,
+    "requests_served": 2
+  },
+  "passed": 12,
+  "total": 12,
+  "checks": [
+    {
+      "name": "stage1_bootselect_pivot_root",
+      "pass": true,
+      "detail": "Slot A pivot_root"
+    },
+    {
+      "name": "askfirst_serial_hardening",
+      "pass": true,
+      "detail": "askfirst enforced"
+    },
+    {
+      "name": "kernel_arch_aarch64",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "slot_a_v1_active",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gpt_vda2_root_and_vda4_data",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tmp_hardened_mount_opts",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pid1_respawn_gateway_running",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "slirp_dhcp_eth0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "slirp_gateway_ping",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "hostfwd_http_health_ok",
+      "pass": true,
+      "detail": "{'healthy': True, 'slot': 'A', 'version': 'v1.0.0', 'pid': 121, 'boot_count': 1, 'uptime_ms': 173, 'requests_served': 2}"
+    },
+    {
+      "name": "busybox_respawn_on_sigterm",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "clean_poweroff",
+      "pass": true,
+      "detail": "guest_poweroff rc=0"
+    }
+  ]
+}

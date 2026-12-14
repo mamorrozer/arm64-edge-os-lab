@@ -1,0 +1,690 @@
+{
+  "schema": "arm64_lab.assurance/1",
+  "verdict": "pass",
+  "mode": "full",
+  "environment": {
+    "uname": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0",
+    "cmake": "cmake version 3.22.1",
+    "python": "Python 3.10.12",
+    "git_commit": "54f96f5"
+  },
+  "metrics": {
+    "mode": "full",
+    "c_unit_passed": 6,
+    "c_unit_total": 6,
+    "cross_binaries_count": 4,
+    "cross_bootselect_static": true,
+    "ext4_rules_total": 7,
+    "ext4_baseline_findings": 6,
+    "ext4_hardened_findings": 0,
+    "live_log_rotation_pass": true,
+    "m1_boot_passed": 12,
+    "m1_boot_total": 12,
+    "ab_ota_passed": 5,
+    "ab_ota_total": 5,
+    "gdb_experiments_passed": 2,
+    "gdb_experiments_total": 2,
+    "coredump_signal": 11,
+    "coredump_frames": 5,
+    "mini_strace_total_syscalls": 38,
+    "mini_strace_unique_syscalls": 18
+  },
+  "stages": {
+    "build_test": {
+      "verdict": "pass",
+      "ctest_passed": 6,
+      "ctest_total": 6,
+      "asan_ubsan_pass": true,
+      "exit_code": 0
+    },
+    "cross_build": {
+      "schema": "arm64_lab.cross_build/1",
+      "verdict": "pass",
+      "compiler": "aarch64-buildroot-linux-gnu-gcc.br_real (Buildroot 2025.02.20) 13.4.0",
+      "bootselect_static": true,
+      "artifacts": {
+        "ega-gateway": {
+          "path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/bin/ega-gateway",
+          "debug_path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/debug/ega-gateway.debug",
+          "size_bytes": 47064,
+          "sha256": "d033db411780e11b6b3c1a0c49c679402f310f4777dde7a4e203233f5707876a",
+          "elf_aarch64": true
+        },
+        "ota-ctl": {
+          "path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/bin/ota-ctl",
+          "debug_path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/debug/ota-ctl.debug",
+          "size_bytes": 22416,
+          "sha256": "1bf2f096c49bed71b090a68e5e607b552a1b0abe128177c9eb4371c16047a15f",
+          "elf_aarch64": true
+        },
+        "bootselect": {
+          "path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/bin/bootselect",
+          "debug_path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/debug/bootselect.debug",
+          "size_bytes": 544480,
+          "sha256": "9a47a94f94570f43edfc64836a9849aa82d1b8dcaa7d5a6f7e7606aa46d0e892",
+          "elf_aarch64": true
+        },
+        "mini-strace": {
+          "path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/bin/mini-strace",
+          "debug_path": "/tmp/arm64-edge-os-lab-runall.GxDuKY/cross/debug/mini-strace.debug",
+          "size_bytes": 14296,
+          "sha256": "1da83bd7642e72b45cd02b238c8f1df47c2f0b6764cd6f022579d03542ced9bb",
+          "elf_aarch64": true
+        }
+      }
+    },
+    "hardening": {
+      "schema": "arm64_lab.hardening/1",
+      "verdict": "pass",
+      "baseline_audit": {
+        "schema": "arm64_lab.ext4_audit/1",
+        "image": "rootfs_baseline.ext4",
+        "total_rules": 7,
+        "passed_count": 1,
+        "findings_count": 6,
+        "verdict": "fail",
+        "rules": [
+          {
+            "id": "R01_ROOT_PASSWORD",
+            "pass": false,
+            "detail": "empty/weak root password field ('root::::::::')"
+          },
+          {
+            "id": "R02_SERIAL_GETTY",
+            "pass": false,
+            "detail": "unauthenticated respawn getty: console::respawn:/sbin/getty -L  console 0 vt100 # GENERIC_SERIAL"
+          },
+          {
+            "id": "R03_BUSYBOX_SUID",
+            "pass": false,
+            "detail": "/bin/busybox mode=0o4755 setuid without /etc/busybox.conf"
+          },
+          {
+            "id": "R04_SERVICE_LOG_ROTATION",
+            "pass": false,
+            "detail": "unbounded >> log append without rotation"
+          },
+          {
+            "id": "R05_INODE_PERMISSIONS",
+            "pass": true,
+            "detail": "shadow=0o600, root=0o700, inittab=0o644, world_writable=0"
+          },
+          {
+            "id": "R06_NO_UID0_ALIAS",
+            "pass": false,
+            "detail": "uid0=['root'], bad_nonroot_shells=1"
+          },
+          {
+            "id": "R07_FSTAB_HARDENED_MOUNTS",
+            "pass": false,
+            "detail": "/tmp opts=mode=1777"
+          }
+        ]
+      },
+      "hardened_audit": {
+        "schema": "arm64_lab.ext4_audit/1",
+        "image": "rootfs_hardened.ext4",
+        "total_rules": 7,
+        "passed_count": 7,
+        "findings_count": 0,
+        "verdict": "pass",
+        "rules": [
+          {
+            "id": "R01_ROOT_PASSWORD",
+            "pass": true,
+            "detail": "root hash present, mode=0o600"
+          },
+          {
+            "id": "R02_SERIAL_GETTY",
+            "pass": true,
+            "detail": "getty hardened (console::askfirst:/sbin/getty -L console 0 vt100)"
+          },
+          {
+            "id": "R03_BUSYBOX_SUID",
+            "pass": true,
+            "detail": "/bin/busybox mode=0o755 (no setuid)"
+          },
+          {
+            "id": "R04_SERVICE_LOG_ROTATION",
+            "pass": true,
+            "detail": "bounded log rotation present"
+          },
+          {
+            "id": "R05_INODE_PERMISSIONS",
+            "pass": true,
+            "detail": "shadow=0o600, root=0o700, inittab=0o644, world_writable=0"
+          },
+          {
+            "id": "R06_NO_UID0_ALIAS",
+            "pass": true,
+            "detail": "uid0=['root'], bad_nonroot_shells=0"
+          },
+          {
+            "id": "R07_FSTAB_HARDENED_MOUNTS",
+            "pass": true,
+            "detail": "/tmp opts=defaults,nosuid,nodev,noexec"
+          }
+        ]
+      },
+      "live_log_rotation": {
+        "pass": true,
+        "rotated_log_bytes": 1501,
+        "current_log_bytes": 1501
+      }
+    },
+    "m1_boot": {
+      "schema": "arm64_lab.m1_boot/1",
+      "verdict": "pass",
+      "elapsed_seconds": 3.657,
+      "error": null,
+      "http_health": {
+        "healthy": true,
+        "slot": "A",
+        "version": "v1.0.0",
+        "pid": 121,
+        "boot_count": 1,
+        "uptime_ms": 173,
+        "requests_served": 2
+      },
+      "passed": 12,
+      "total": 12,
+      "checks": [
+        {
+          "name": "stage1_bootselect_pivot_root",
+          "pass": true,
+          "detail": "Slot A pivot_root"
+        },
+        {
+          "name": "askfirst_serial_hardening",
+          "pass": true,
+          "detail": "askfirst enforced"
+        },
+        {
+          "name": "kernel_arch_aarch64",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "slot_a_v1_active",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "gpt_vda2_root_and_vda4_data",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "tmp_hardened_mount_opts",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "pid1_respawn_gateway_running",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "slirp_dhcp_eth0",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "slirp_gateway_ping",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "hostfwd_http_health_ok",
+          "pass": true,
+          "detail": "{'healthy': True, 'slot': 'A', 'version': 'v1.0.0', 'pid': 121, 'boot_count': 1, 'uptime_ms': 173, 'requests_served': 2}"
+        },
+        {
+          "name": "busybox_respawn_on_sigterm",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "clean_poweroff",
+          "pass": true,
+          "detail": "guest_poweroff rc=0"
+        }
+      ]
+    },
+    "ab_ota_qemu": {
+      "schema": "arm64_lab.ab_ota_qemu/1",
+      "verdict": "pass",
+      "elapsed_seconds": 66.748,
+      "passed": 5,
+      "total": 5,
+      "scenarios": [
+        {
+          "id": "S1_happy_upgrade_a_to_b",
+          "pass": true,
+          "status": {
+            "active_slot": "B",
+            "pending_slot": "none",
+            "fallback_slot": "A",
+            "attempts_left": 0,
+            "committed_version": "v2.0.0",
+            "pending_version": "none",
+            "boot_count": 2,
+            "rollback_count": 0,
+            "last_event": "committed",
+            "current_slot": "B",
+            "current_version": "v2.0.0"
+          },
+          "health": {
+            "healthy": true,
+            "slot": "B",
+            "version": "v2.0.0",
+            "pid": 121,
+            "boot_count": 2,
+            "uptime_ms": 741,
+            "requests_served": 2
+          }
+        },
+        {
+          "id": "S2_corrupt_and_forged_image_reject",
+          "pass": true,
+          "corrupt_rc": 13,
+          "forged_rc": 15,
+          "status": {
+            "active_slot": "A",
+            "pending_slot": "none",
+            "fallback_slot": "A",
+            "attempts_left": 0,
+            "committed_version": "v1.0.0",
+            "pending_version": "none",
+            "boot_count": 1,
+            "rollback_count": 0,
+            "last_event": "boot_active_slot",
+            "current_slot": "A",
+            "current_version": "v1.0.0"
+          }
+        },
+        {
+          "id": "S3_bad_image_true_reboot_auto_rollback",
+          "pass": true,
+          "status": {
+            "active_slot": "A",
+            "pending_slot": "none",
+            "fallback_slot": "A",
+            "attempts_left": 0,
+            "committed_version": "v1.0.0",
+            "pending_version": "none",
+            "boot_count": 5,
+            "rollback_count": 1,
+            "last_event": "auto_rollback_attempts_exhausted",
+            "current_slot": "A",
+            "current_version": "v1.0.0"
+          },
+          "health": {
+            "healthy": true,
+            "slot": "A",
+            "version": "v1.0.0",
+            "pid": 123,
+            "boot_count": 2,
+            "uptime_ms": 83,
+            "requests_served": 1
+          }
+        },
+        {
+          "id": "S4_power_cut_sigkill_recovery",
+          "pass": true,
+          "status": {
+            "active_slot": "A",
+            "pending_slot": "none",
+            "fallback_slot": "A",
+            "attempts_left": 0,
+            "committed_version": "v1.0.0",
+            "pending_version": "none",
+            "boot_count": 2,
+            "rollback_count": 0,
+            "last_event": "boot_active_slot",
+            "current_slot": "A",
+            "current_version": "v1.0.0"
+          },
+          "health": {
+            "healthy": true,
+            "slot": "A",
+            "version": "v1.0.0",
+            "pid": 121,
+            "boot_count": 2,
+            "uptime_ms": 79,
+            "requests_served": 1
+          }
+        },
+        {
+          "id": "S5_security_gate_reject_unhardened",
+          "pass": true,
+          "detail": {
+            "reason": "security_gate_rejected",
+            "findings_count": 6
+          }
+        }
+      ]
+    },
+    "gdb_kernel_debug": {
+      "schema": "arm64_lab.gdb_kernel_debug/1",
+      "verdict": "pass",
+      "backend": "python_gdb_rsp",
+      "elapsed_seconds": 4.277,
+      "passed": 2,
+      "total": 2,
+      "experiments": [
+        {
+          "id": "exp1_live_kernel_breakpoint_unwind",
+          "pass": true,
+          "linux_banner": "Linux version 6.12.27 (ongsong@DESKTOP-LDU37IG) (aarch64-buildroot-linux-gnu-gcc.br_real (Buildroot 2025.02.20) 13.4.0, GNU ld (GNU Binutils) 2.43.1) #2 SMP Fri",
+          "stop_reply": "T05thread:p01.01;",
+          "hit_pc": "0xffff800080216bfc",
+          "hit_symbol": "ksys_sync+0x0",
+          "registers": {
+            "pc": "0xffff800080216bfc",
+            "sp": "0xffff800080e9be00",
+            "x29": "0xffff800080e9be00",
+            "x30": "0xffff800080216cc4",
+            "cpsr": "0x80000005"
+          },
+          "backtrace": [
+            {
+              "pc": "0xffff800080216bfc",
+              "symbol": "ksys_sync+0x0"
+            },
+            {
+              "pc": "0xffff800080216cc4",
+              "symbol": "__arm64_sys_sync+0x10"
+            },
+            {
+              "pc": "0xffff8000800249c0",
+              "symbol": "invoke_syscall+0x54"
+            },
+            {
+              "pc": "0xffff800080024ac8",
+              "symbol": "el0_svc_common.constprop.0+0x40"
+            },
+            {
+              "pc": "0xffff800080024b84",
+              "symbol": "do_el0_svc+0x1c"
+            },
+            {
+              "pc": "0xffff8000807d1b60",
+              "symbol": "el0_svc+0x30"
+            },
+            {
+              "pc": "0xffff8000807d1fbc",
+              "symbol": "el0t_64_sync_handler+0x120"
+            },
+            {
+              "pc": "0xffff80008001154c",
+              "symbol": "el0t_64_sync+0x190"
+            }
+          ]
+        },
+        {
+          "id": "exp2_kernel_panic_intercept_and_decode",
+          "pass": true,
+          "hit_pc": "0xffff800080037d74",
+          "hit_symbol": "panic+0x0",
+          "panic_message_x0": "Attempted to kill init! exitcode=0x%08x",
+          "rsp_backtrace": [
+            {
+              "pc": "0xffff800080037d74",
+              "symbol": "panic+0x0"
+            },
+            {
+              "pc": "0xffff80008003d8c4",
+              "symbol": "do_exit+0x814"
+            },
+            {
+              "pc": "0xffff80008003db84",
+              "symbol": "do_group_exit+0x34"
+            },
+            {
+              "pc": "0xffff80008003dbf8",
+              "symbol": "pid_child_should_wake+0x0"
+            },
+            {
+              "pc": "0xffff8000800249c0",
+              "symbol": "invoke_syscall+0x54"
+            },
+            {
+              "pc": "0xffff800080024ac8",
+              "symbol": "el0_svc_common.constprop.0+0x40"
+            },
+            {
+              "pc": "0xffff800080024b84",
+              "symbol": "do_el0_svc+0x1c"
+            },
+            {
+              "pc": "0xffff8000807d1b60",
+              "symbol": "el0_svc+0x30"
+            },
+            {
+              "pc": "0xffff8000807d1fbc",
+              "symbol": "el0t_64_sync_handler+0x120"
+            },
+            {
+              "pc": "0xffff80008001154c",
+              "symbol": "el0t_64_sync+0x190"
+            }
+          ],
+          "serial_call_trace": [
+            "dump_backtrace+0x90/0xe8",
+            "show_stack+0x18/0x24",
+            "dump_stack_lvl+0x34/0x8c",
+            "dump_stack+0x18/0x24",
+            "panic+0x388/0x39c",
+            "do_exit+0x814/0x90c",
+            "do_group_exit+0x34/0x90",
+            "pid_child_should_wake+0x0/0x60",
+            "invoke_syscall+0x54/0x11c",
+            "el0_svc_common.constprop.0+0x40/0xe0"
+          ]
+        }
+      ]
+    },
+    "coredump_analysis": {
+      "schema": "arm64_lab.coredump_analysis/1",
+      "verdict": "pass",
+      "elapsed_seconds": 1.971,
+      "guest_exit_code": 139,
+      "core_file": "core.ega-gateway.142",
+      "core_size_bytes": 278528,
+      "elf_machine": 183,
+      "signal": 11,
+      "fault_pc": "0x0000aaaad7b8d694",
+      "symbolized_backtrace": [
+        {
+          "addr": "0x0000aaaad7b8d694",
+          "symbol": "ega_trigger_null_deref (/mnt/d/Projects/arm64-edge-os-lab/gateway/src/main.c:893)"
+        },
+        {
+          "addr": "0x0000aaaad7b8d6c4",
+          "symbol": "ega_fault_dispatch (/mnt/d/Projects/arm64-edge-os-lab/gateway/src/main.c:904)"
+        },
+        {
+          "addr": "0x0000ffffb2cecf5c",
+          "symbol": "0xffffb2cecf5c"
+        },
+        {
+          "addr": "0x0000ffffb2ced038",
+          "symbol": "0xffffb2ced038"
+        },
+        {
+          "addr": "0x0000aaaad7b8d230",
+          "symbol": "_start (??:?)"
+        }
+      ]
+    },
+    "observability": {
+      "schema": "arm64_lab.observability/1",
+      "verdict": "pass",
+      "elapsed_seconds": 1.681,
+      "mini_strace": {
+        "command": "/usr/bin/ega-gateway",
+        "child_exit_code": 0,
+        "total_syscalls": 38,
+        "unique_syscalls": 18,
+        "syscalls": [
+          {
+            "nr": 56,
+            "name": "openat",
+            "count": 6,
+            "total_us": 5306,
+            "last_ret": 3
+          },
+          {
+            "nr": 222,
+            "name": "mmap",
+            "count": 5,
+            "total_us": 869,
+            "last_ret": 281472892813312
+          },
+          {
+            "nr": 57,
+            "name": "close",
+            "count": 4,
+            "total_us": 424,
+            "last_ret": 0
+          },
+          {
+            "nr": 226,
+            "name": "mprotect",
+            "count": 3,
+            "total_us": 1075,
+            "last_ret": 0
+          },
+          {
+            "nr": 214,
+            "name": "brk",
+            "count": 3,
+            "total_us": 552,
+            "last_ret": 187650976772096
+          },
+          {
+            "nr": 64,
+            "name": "write",
+            "count": 2,
+            "total_us": 5072,
+            "last_ret": 36
+          },
+          {
+            "nr": 82,
+            "name": "fsync",
+            "count": 2,
+            "total_us": 475,
+            "last_ret": 0
+          },
+          {
+            "nr": 63,
+            "name": "read",
+            "count": 2,
+            "total_us": 332,
+            "last_ret": 88
+          },
+          {
+            "nr": 80,
+            "name": "fstat",
+            "count": 2,
+            "total_us": 171,
+            "last_ret": 0
+          },
+          {
+            "nr": 38,
+            "name": "renameat",
+            "count": 1,
+            "total_us": 2645,
+            "last_ret": 0
+          },
+          {
+            "nr": 48,
+            "name": "faccessat",
+            "count": 1,
+            "total_us": 116,
+            "last_ret": -2
+          },
+          {
+            "nr": 261,
+            "name": "prlimit64",
+            "count": 1,
+            "total_us": 112,
+            "last_ret": 0
+          },
+          {
+            "nr": 172,
+            "name": "getpid",
+            "count": 1,
+            "total_us": 102,
+            "last_ret": 143
+          },
+          {
+            "nr": 278,
+            "name": "getrandom",
+            "count": 1,
+            "total_us": 101,
+            "last_ret": 8
+          },
+          {
+            "nr": 293,
+            "name": "sys_293",
+            "count": 1,
+            "total_us": 96,
+            "last_ret": 0
+          },
+          {
+            "nr": 96,
+            "name": "set_tid_address",
+            "count": 1,
+            "total_us": 89,
+            "last_ret": 143
+          },
+          {
+            "nr": 29,
+            "name": "ioctl",
+            "count": 1,
+            "total_us": 78,
+            "last_ret": -25
+          },
+          {
+            "nr": 99,
+            "name": "set_robust_list",
+            "count": 1,
+            "total_us": 70,
+            "last_ret": 0
+          }
+        ]
+      },
+      "gateway_proc_status": {
+        "Name": "ega-gateway",
+        "State": "S (sleeping)",
+        "Pid": "123",
+        "Threads": "1",
+        "VmSize": "2116 kB",
+        "VmRSS": "1224 kB",
+        "voluntary_ctxt_switches": "25",
+        "nonvoluntary_ctxt_switches": "6"
+      },
+      "gateway_open_fds": 5,
+      "meminfo_head": [
+        "MemTotal:         500976 kB",
+        "MemFree:          483372 kB",
+        "MemAvailable:     481424 kB",
+        "Buffers:             464 kB",
+        "Cached:             3268 kB"
+      ],
+      "loadavg": "0.00 0.00 0.00 1/47 152",
+      "df_kb": [
+        "Filesystem           1K-blocks      Used Available Use% Mounted on",
+        "/dev/vda2                15080      7400      6248  54% /",
+        "/dev/vda4                49624        64     45552   0% /data",
+        "tmpfs                   250488         0    250488   0% /tmp",
+        "",
+        "RC=0",
+        "__LAB_PROC_TELEMETRY_END__"
+      ]
+    }
+  }
+}

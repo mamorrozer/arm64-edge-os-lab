@@ -1,0 +1,33 @@
+{
+  "schema": "arm64_lab.coredump_analysis/1",
+  "verdict": "pass",
+  "elapsed_seconds": 1.971,
+  "guest_exit_code": 139,
+  "core_file": "core.ega-gateway.142",
+  "core_size_bytes": 278528,
+  "elf_machine": 183,
+  "signal": 11,
+  "fault_pc": "0x0000aaaad7b8d694",
+  "symbolized_backtrace": [
+    {
+      "addr": "0x0000aaaad7b8d694",
+      "symbol": "ega_trigger_null_deref (/mnt/d/Projects/arm64-edge-os-lab/gateway/src/main.c:893)"
+    },
+    {
+      "addr": "0x0000aaaad7b8d6c4",
+      "symbol": "ega_fault_dispatch (/mnt/d/Projects/arm64-edge-os-lab/gateway/src/main.c:904)"
+    },
+    {
+      "addr": "0x0000ffffb2cecf5c",
+      "symbol": "0xffffb2cecf5c"
+    },
+    {
+      "addr": "0x0000ffffb2ced038",
+      "symbol": "0xffffb2ced038"
+    },
+    {
+      "addr": "0x0000aaaad7b8d230",
+      "symbol": "_start (??:?)"
+    }
+  ]
+}

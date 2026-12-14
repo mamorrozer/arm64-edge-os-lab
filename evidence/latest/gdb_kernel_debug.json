@@ -1,0 +1,120 @@
+{
+  "schema": "arm64_lab.gdb_kernel_debug/1",
+  "verdict": "pass",
+  "backend": "python_gdb_rsp",
+  "elapsed_seconds": 4.277,
+  "passed": 2,
+  "total": 2,
+  "experiments": [
+    {
+      "id": "exp1_live_kernel_breakpoint_unwind",
+      "pass": true,
+      "linux_banner": "Linux version 6.12.27 (ongsong@DESKTOP-LDU37IG) (aarch64-buildroot-linux-gnu-gcc.br_real (Buildroot 2025.02.20) 13.4.0, GNU ld (GNU Binutils) 2.43.1) #2 SMP Fri",
+      "stop_reply": "T05thread:p01.01;",
+      "hit_pc": "0xffff800080216bfc",
+      "hit_symbol": "ksys_sync+0x0",
+      "registers": {
+        "pc": "0xffff800080216bfc",
+        "sp": "0xffff800080e9be00",
+        "x29": "0xffff800080e9be00",
+        "x30": "0xffff800080216cc4",
+        "cpsr": "0x80000005"
+      },
+      "backtrace": [
+        {
+          "pc": "0xffff800080216bfc",
+          "symbol": "ksys_sync+0x0"
+        },
+        {
+          "pc": "0xffff800080216cc4",
+          "symbol": "__arm64_sys_sync+0x10"
+        },
+        {
+          "pc": "0xffff8000800249c0",
+          "symbol": "invoke_syscall+0x54"
+        },
+        {
+          "pc": "0xffff800080024ac8",
+          "symbol": "el0_svc_common.constprop.0+0x40"
+        },
+        {
+          "pc": "0xffff800080024b84",
+          "symbol": "do_el0_svc+0x1c"
+        },
+        {
+          "pc": "0xffff8000807d1b60",
+          "symbol": "el0_svc+0x30"
+        },
+        {
+          "pc": "0xffff8000807d1fbc",
+          "symbol": "el0t_64_sync_handler+0x120"
+        },
+        {
+          "pc": "0xffff80008001154c",
+          "symbol": "el0t_64_sync+0x190"
+        }
+      ]
+    },
+    {
+      "id": "exp2_kernel_panic_intercept_and_decode",
+      "pass": true,
+      "hit_pc": "0xffff800080037d74",
+      "hit_symbol": "panic+0x0",
+      "panic_message_x0": "Attempted to kill init! exitcode=0x%08x",
+      "rsp_backtrace": [
+        {
+          "pc": "0xffff800080037d74",
+          "symbol": "panic+0x0"
+        },
+        {
+          "pc": "0xffff80008003d8c4",
+          "symbol": "do_exit+0x814"
+        },
+        {
+          "pc": "0xffff80008003db84",
+          "symbol": "do_group_exit+0x34"
+        },
+        {
+          "pc": "0xffff80008003dbf8",
+          "symbol": "pid_child_should_wake+0x0"
+        },
+        {
+          "pc": "0xffff8000800249c0",
+          "symbol": "invoke_syscall+0x54"
+        },
+        {
+          "pc": "0xffff800080024ac8",
+          "symbol": "el0_svc_common.constprop.0+0x40"
+        },
+        {
+          "pc": "0xffff800080024b84",
+          "symbol": "do_el0_svc+0x1c"
+        },
+        {
+          "pc": "0xffff8000807d1b60",
+          "symbol": "el0_svc+0x30"
+        },
+        {
+          "pc": "0xffff8000807d1fbc",
+          "symbol": "el0t_64_sync_handler+0x120"
+        },
+        {
+          "pc": "0xffff80008001154c",
+          "symbol": "el0t_64_sync+0x190"
+        }
+      ],
+      "serial_call_trace": [
+        "dump_backtrace+0x90/0xe8",
+        "show_stack+0x18/0x24",
+        "dump_stack_lvl+0x34/0x8c",
+        "dump_stack+0x18/0x24",
+        "panic+0x388/0x39c",
+        "do_exit+0x814/0x90c",
+        "do_group_exit+0x34/0x90",
+        "pid_child_should_wake+0x0/0x60",
+        "invoke_syscall+0x54/0x11c",
+        "el0_svc_common.constprop.0+0x40/0xe0"
+      ]
+    }
+  ]
+}

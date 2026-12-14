@@ -1,0 +1,99 @@
+{
+  "schema": "arm64_lab.hardening/1",
+  "verdict": "pass",
+  "baseline_audit": {
+    "schema": "arm64_lab.ext4_audit/1",
+    "image": "rootfs_baseline.ext4",
+    "total_rules": 7,
+    "passed_count": 1,
+    "findings_count": 6,
+    "verdict": "fail",
+    "rules": [
+      {
+        "id": "R01_ROOT_PASSWORD",
+        "pass": false,
+        "detail": "empty/weak root password field ('root::::::::')"
+      },
+      {
+        "id": "R02_SERIAL_GETTY",
+        "pass": false,
+        "detail": "unauthenticated respawn getty: console::respawn:/sbin/getty -L  console 0 vt100 # GENERIC_SERIAL"
+      },
+      {
+        "id": "R03_BUSYBOX_SUID",
+        "pass": false,
+        "detail": "/bin/busybox mode=0o4755 setuid without /etc/busybox.conf"
+      },
+      {
+        "id": "R04_SERVICE_LOG_ROTATION",
+        "pass": false,
+        "detail": "unbounded >> log append without rotation"
+      },
+      {
+        "id": "R05_INODE_PERMISSIONS",
+        "pass": true,
+        "detail": "shadow=0o600, root=0o700, inittab=0o644, world_writable=0"
+      },
+      {
+        "id": "R06_NO_UID0_ALIAS",
+        "pass": false,
+        "detail": "uid0=['root'], bad_nonroot_shells=1"
+      },
+      {
+        "id": "R07_FSTAB_HARDENED_MOUNTS",
+        "pass": false,
+        "detail": "/tmp opts=mode=1777"
+      }
+    ]
+  },
+  "hardened_audit": {
+    "schema": "arm64_lab.ext4_audit/1",
+    "image": "rootfs_hardened.ext4",
+    "total_rules": 7,
+    "passed_count": 7,
+    "findings_count": 0,
+    "verdict": "pass",
+    "rules": [
+      {
+        "id": "R01_ROOT_PASSWORD",
+        "pass": true,
+        "detail": "root hash present, mode=0o600"
+      },
+      {
+        "id": "R02_SERIAL_GETTY",
+        "pass": true,
+        "detail": "getty hardened (console::askfirst:/sbin/getty -L console 0 vt100)"
+      },
+      {
+        "id": "R03_BUSYBOX_SUID",
+        "pass": true,
+        "detail": "/bin/busybox mode=0o755 (no setuid)"
+      },
+      {
+        "id": "R04_SERVICE_LOG_ROTATION",
+        "pass": true,
+        "detail": "bounded log rotation present"
+      },
+      {
+        "id": "R05_INODE_PERMISSIONS",
+        "pass": true,
+        "detail": "shadow=0o600, root=0o700, inittab=0o644, world_writable=0"
+      },
+      {
+        "id": "R06_NO_UID0_ALIAS",
+        "pass": true,
+        "detail": "uid0=['root'], bad_nonroot_shells=0"
+      },
+      {
+        "id": "R07_FSTAB_HARDENED_MOUNTS",
+        "pass": true,
+        "detail": "/tmp opts=defaults,nosuid,nodev,noexec"
+      }
+    ]
+  },
+  "live_log_rotation": {
+    "pass": true,
+    "rotated_log_bytes": 1501,
+    "current_log_bytes": 1501
+  }
+}

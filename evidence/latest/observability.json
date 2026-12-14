@@ -1,0 +1,167 @@
+{
+  "schema": "arm64_lab.observability/1",
+  "verdict": "pass",
+  "elapsed_seconds": 1.681,
+  "mini_strace": {
+    "command": "/usr/bin/ega-gateway",
+    "child_exit_code": 0,
+    "total_syscalls": 38,
+    "unique_syscalls": 18,
+    "syscalls": [
+      {
+        "nr": 56,
+        "name": "openat",
+        "count": 6,
+        "total_us": 5306,
+        "last_ret": 3
+      },
+      {
+        "nr": 222,
+        "name": "mmap",
+        "count": 5,
+        "total_us": 869,
+        "last_ret": 281472892813312
+      },
+      {
+        "nr": 57,
+        "name": "close",
+        "count": 4,
+        "total_us": 424,
+        "last_ret": 0
+      },
+      {
+        "nr": 226,
+        "name": "mprotect",
+        "count": 3,
+        "total_us": 1075,
+        "last_ret": 0
+      },
+      {
+        "nr": 214,
+        "name": "brk",
+        "count": 3,
+        "total_us": 552,
+        "last_ret": 187650976772096
+      },
+      {
+        "nr": 64,
+        "name": "write",
+        "count": 2,
+        "total_us": 5072,
+        "last_ret": 36
+      },
+      {
+        "nr": 82,
+        "name": "fsync",
+        "count": 2,
+        "total_us": 475,
+        "last_ret": 0
+      },
+      {
+        "nr": 63,
+        "name": "read",
+        "count": 2,
+        "total_us": 332,
+        "last_ret": 88
+      },
+      {
+        "nr": 80,
+        "name": "fstat",
+        "count": 2,
+        "total_us": 171,
+        "last_ret": 0
+      },
+      {
+        "nr": 38,
+        "name": "renameat",
+        "count": 1,
+        "total_us": 2645,
+        "last_ret": 0
+      },
+      {
+        "nr": 48,
+        "name": "faccessat",
+        "count": 1,
+        "total_us": 116,
+        "last_ret": -2
+      },
+      {
+        "nr": 261,
+        "name": "prlimit64",
+        "count": 1,
+        "total_us": 112,
+        "last_ret": 0
+      },
+      {
+        "nr": 172,
+        "name": "getpid",
+        "count": 1,
+        "total_us": 102,
+        "last_ret": 143
+      },
+      {
+        "nr": 278,
+        "name": "getrandom",
+        "count": 1,
+        "total_us": 101,
+        "last_ret": 8
+      },
+      {
+        "nr": 293,
+        "name": "sys_293",
+        "count": 1,
+        "total_us": 96,
+        "last_ret": 0
+      },
+      {
+        "nr": 96,
+        "name": "set_tid_address",
+        "count": 1,
+        "total_us": 89,
+        "last_ret": 143
+      },
+      {
+        "nr": 29,
+        "name": "ioctl",
+        "count": 1,
+        "total_us": 78,
+        "last_ret": -25
+      },
+      {
+        "nr": 99,
+        "name": "set_robust_list",
+        "count": 1,
+        "total_us": 70,
+        "last_ret": 0
+      }
+    ]
+  },
+  "gateway_proc_status": {
+    "Name": "ega-gateway",
+    "State": "S (sleeping)",
+    "Pid": "123",
+    "Threads": "1",
+    "VmSize": "2116 kB",
+    "VmRSS": "1224 kB",
+    "voluntary_ctxt_switches": "25",
+    "nonvoluntary_ctxt_switches": "6"
+  },
+  "gateway_open_fds": 5,
+  "meminfo_head": [
+    "MemTotal:         500976 kB",
+    "MemFree:          483372 kB",
+    "MemAvailable:     481424 kB",
+    "Buffers:             464 kB",
+    "Cached:             3268 kB"
+  ],
+  "loadavg": "0.00 0.00 0.00 1/47 152",
+  "df_kb": [
+    "Filesystem           1K-blocks      Used Available Use% Mounted on",
+    "/dev/vda2                15080      7400      6248  54% /",
+    "/dev/vda4                49624        64     45552   0% /data",
+    "tmpfs                   250488         0    250488   0% /tmp",
+    "",
+    "RC=0",
+    "__LAB_PROC_TELEMETRY_END__"
+  ]
+}

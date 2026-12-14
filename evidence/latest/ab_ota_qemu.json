@@ -1,0 +1,114 @@
+{
+  "schema": "arm64_lab.ab_ota_qemu/1",
+  "verdict": "pass",
+  "elapsed_seconds": 66.748,
+  "passed": 5,
+  "total": 5,
+  "scenarios": [
+    {
+      "id": "S1_happy_upgrade_a_to_b",
+      "pass": true,
+      "status": {
+        "active_slot": "B",
+        "pending_slot": "none",
+        "fallback_slot": "A",
+        "attempts_left": 0,
+        "committed_version": "v2.0.0",
+        "pending_version": "none",
+        "boot_count": 2,
+        "rollback_count": 0,
+        "last_event": "committed",
+        "current_slot": "B",
+        "current_version": "v2.0.0"
+      },
+      "health": {
+        "healthy": true,
+        "slot": "B",
+        "version": "v2.0.0",
+        "pid": 121,
+        "boot_count": 2,
+        "uptime_ms": 741,
+        "requests_served": 2
+      }
+    },
+    {
+      "id": "S2_corrupt_and_forged_image_reject",
+      "pass": true,
+      "corrupt_rc": 13,
+      "forged_rc": 15,
+      "status": {
+        "active_slot": "A",
+        "pending_slot": "none",
+        "fallback_slot": "A",
+        "attempts_left": 0,
+        "committed_version": "v1.0.0",
+        "pending_version": "none",
+        "boot_count": 1,
+        "rollback_count": 0,
+        "last_event": "boot_active_slot",
+        "current_slot": "A",
+        "current_version": "v1.0.0"
+      }
+    },
+    {
+      "id": "S3_bad_image_true_reboot_auto_rollback",
+      "pass": true,
+      "status": {
+        "active_slot": "A",
+        "pending_slot": "none",
+        "fallback_slot": "A",
+        "attempts_left": 0,
+        "committed_version": "v1.0.0",
+        "pending_version": "none",
+        "boot_count": 5,
+        "rollback_count": 1,
+        "last_event": "auto_rollback_attempts_exhausted",
+        "current_slot": "A",
+        "current_version": "v1.0.0"
+      },
+      "health": {
+        "healthy": true,
+        "slot": "A",
+        "version": "v1.0.0",
+        "pid": 123,
+        "boot_count": 2,
+        "uptime_ms": 83,
+        "requests_served": 1
+      }
+    },
+    {
+      "id": "S4_power_cut_sigkill_recovery",
+      "pass": true,
+      "status": {
+        "active_slot": "A",
+        "pending_slot": "none",
+        "fallback_slot": "A",
+        "attempts_left": 0,
+        "committed_version": "v1.0.0",
+        "pending_version": "none",
+        "boot_count": 2,
+        "rollback_count": 0,
+        "last_event": "boot_active_slot",
+        "current_slot": "A",
+        "current_version": "v1.0.0"
+      },
+      "health": {
+        "healthy": true,
+        "slot": "A",
+        "version": "v1.0.0",
+        "pid": 121,
+        "boot_count": 2,
+        "uptime_ms": 79,
+        "requests_served": 1
+      }
+    },
+    {
+      "id": "S5_security_gate_reject_unhardened",
+      "pass": true,
+      "detail": {
+        "reason": "security_gate_rejected",
+        "findings_count": 6
+      }
+    }
+  ]
+}
